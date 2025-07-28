@@ -5,7 +5,7 @@ export const Route = createFileRoute('/_auth')({
 })
 
 function RouteComponent() {
-  return <div>Hello "/_auth"!
+  return <div className='h-screen w-screen bg-emerald-800 dark:bg-emerald-900'>
     <Outlet />
   </div>
 }
