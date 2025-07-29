@@ -63,8 +63,8 @@ function RouteComponent() {
             <form.Button className="w-min px-10" type="submit">
               Entrar
             </form.Button>
-            <form.Button variant="outline" className="w-min px-10">
-              Cadastrar
+            <form.Button variant="outline" className="w-min px-10" asChild>
+              <Link to="/sign-up">Cadastrar</Link>
             </form.Button>
           </div>
         </form.Form>
