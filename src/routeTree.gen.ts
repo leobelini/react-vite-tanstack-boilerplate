@@ -11,9 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthLayoutRouteImport } from './routes/_auth/layout'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as AuthPasswordRecoveryRouteImport } from './routes/_auth/password-recovery'
+import { Route as AuthSignUpIndexRouteImport } from './routes/_auth/sign-up/index'
+import { Route as AuthSignUpTokenRouteImport } from './routes/_auth/sign-up/$token'
 import { Route as AuthPasswordRecoveryTokenRouteImport } from './routes/_auth/password-recovery.$token'
 
 const AuthLayoutRoute = AuthLayoutRouteImport.update({
@@ -25,11 +26,6 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthSignUpRoute = AuthSignUpRouteImport.update({
-  id: '/sign-up',
-  path: '/sign-up',
-  getParentRoute: () => AuthLayoutRoute,
-} as any)
 const AuthSignInRoute = AuthSignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
@@ -38,6 +34,16 @@ const AuthSignInRoute = AuthSignInRouteImport.update({
 const AuthPasswordRecoveryRoute = AuthPasswordRecoveryRouteImport.update({
   id: '/password-recovery',
   path: '/password-recovery',
+  getParentRoute: () => AuthLayoutRoute,
+} as any)
+const AuthSignUpIndexRoute = AuthSignUpIndexRouteImport.update({
+  id: '/sign-up/',
+  path: '/sign-up/',
+  getParentRoute: () => AuthLayoutRoute,
+} as any)
+const AuthSignUpTokenRoute = AuthSignUpTokenRouteImport.update({
+  id: '/sign-up/$token',
+  path: '/sign-up/$token',
   getParentRoute: () => AuthLayoutRoute,
 } as any)
 const AuthPasswordRecoveryTokenRoute =
@@ -51,15 +57,17 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/password-recovery': typeof AuthPasswordRecoveryRouteWithChildren
   '/sign-in': typeof AuthSignInRoute
-  '/sign-up': typeof AuthSignUpRoute
   '/password-recovery/$token': typeof AuthPasswordRecoveryTokenRoute
+  '/sign-up/$token': typeof AuthSignUpTokenRoute
+  '/sign-up': typeof AuthSignUpIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/password-recovery': typeof AuthPasswordRecoveryRouteWithChildren
   '/sign-in': typeof AuthSignInRoute
-  '/sign-up': typeof AuthSignUpRoute
   '/password-recovery/$token': typeof AuthPasswordRecoveryTokenRoute
+  '/sign-up/$token': typeof AuthSignUpTokenRoute
+  '/sign-up': typeof AuthSignUpIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -67,8 +75,9 @@ export interface FileRoutesById {
   '/_auth': typeof AuthLayoutRouteWithChildren
   '/_auth/password-recovery': typeof AuthPasswordRecoveryRouteWithChildren
   '/_auth/sign-in': typeof AuthSignInRoute
-  '/_auth/sign-up': typeof AuthSignUpRoute
   '/_auth/password-recovery/$token': typeof AuthPasswordRecoveryTokenRoute
+  '/_auth/sign-up/$token': typeof AuthSignUpTokenRoute
+  '/_auth/sign-up/': typeof AuthSignUpIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -76,23 +85,26 @@ export interface FileRouteTypes {
     | '/'
     | '/password-recovery'
     | '/sign-in'
-    | '/sign-up'
     | '/password-recovery/$token'
+    | '/sign-up/$token'
+    | '/sign-up'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/password-recovery'
     | '/sign-in'
-    | '/sign-up'
     | '/password-recovery/$token'
+    | '/sign-up/$token'
+    | '/sign-up'
   id:
     | '__root__'
     | '/'
     | '/_auth'
     | '/_auth/password-recovery'
     | '/_auth/sign-in'
-    | '/_auth/sign-up'
     | '/_auth/password-recovery/$token'
+    | '/_auth/sign-up/$token'
+    | '/_auth/sign-up/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -116,13 +128,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_auth/sign-up': {
-      id: '/_auth/sign-up'
-      path: '/sign-up'
-      fullPath: '/sign-up'
-      preLoaderRoute: typeof AuthSignUpRouteImport
-      parentRoute: typeof AuthLayoutRoute
-    }
     '/_auth/sign-in': {
       id: '/_auth/sign-in'
       path: '/sign-in'
@@ -135,6 +140,20 @@ declare module '@tanstack/react-router' {
       path: '/password-recovery'
       fullPath: '/password-recovery'
       preLoaderRoute: typeof AuthPasswordRecoveryRouteImport
+      parentRoute: typeof AuthLayoutRoute
+    }
+    '/_auth/sign-up/': {
+      id: '/_auth/sign-up/'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof AuthSignUpIndexRouteImport
+      parentRoute: typeof AuthLayoutRoute
+    }
+    '/_auth/sign-up/$token': {
+      id: '/_auth/sign-up/$token'
+      path: '/sign-up/$token'
+      fullPath: '/sign-up/$token'
+      preLoaderRoute: typeof AuthSignUpTokenRouteImport
       parentRoute: typeof AuthLayoutRoute
     }
     '/_auth/password-recovery/$token': {
@@ -161,13 +180,15 @@ const AuthPasswordRecoveryRouteWithChildren =
 interface AuthLayoutRouteChildren {
   AuthPasswordRecoveryRoute: typeof AuthPasswordRecoveryRouteWithChildren
   AuthSignInRoute: typeof AuthSignInRoute
-  AuthSignUpRoute: typeof AuthSignUpRoute
+  AuthSignUpTokenRoute: typeof AuthSignUpTokenRoute
+  AuthSignUpIndexRoute: typeof AuthSignUpIndexRoute
 }
 
 const AuthLayoutRouteChildren: AuthLayoutRouteChildren = {
   AuthPasswordRecoveryRoute: AuthPasswordRecoveryRouteWithChildren,
   AuthSignInRoute: AuthSignInRoute,
-  AuthSignUpRoute: AuthSignUpRoute,
+  AuthSignUpTokenRoute: AuthSignUpTokenRoute,
+  AuthSignUpIndexRoute: AuthSignUpIndexRoute,
 }
 
 const AuthLayoutRouteWithChildren = AuthLayoutRoute._addFileChildren(
