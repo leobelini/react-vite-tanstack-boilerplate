@@ -10,6 +10,7 @@ import { routeTree } from './routeTree.gen'
 import './styles.css'
 import reportWebVitals from './reportWebVitals.ts'
 import { ThemeProvider } from './components/ui/theme-provider.tsx'
+import { Toaster } from './components/ui/sonner.tsx'
 
 // Create a new router instance
 const router = createRouter({
@@ -39,6 +40,7 @@ if (rootElement && !rootElement.innerHTML) {
       <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
         <TanStackQueryProvider.Provider>
           <RouterProvider router={router} />
+          <Toaster />
         </TanStackQueryProvider.Provider>
       </ThemeProvider>
     </StrictMode>,
