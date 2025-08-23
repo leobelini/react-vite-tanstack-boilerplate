@@ -1,5 +1,14 @@
 import { formHook } from '@/components/forms/formHook'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { serviceApp } from '@/services'
+import { useMutation } from '@tanstack/react-query'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { useCallback } from 'react'
+import { toast } from 'sonner'
+import z from 'zod'
+
+const formSchema = z.object({
+  email: z.string().email('E-mail inválido').min(1, 'E-mail é obrigatório'),
+})
 
 export const Route = createFileRoute('/_auth/password-recovery/')({
   component: RouteComponent,
@@ -9,13 +18,39 @@ export const Route = createFileRoute('/_auth/password-recovery/')({
 })
 
 function RouteComponent() {
+  const navigate = useNavigate()
+
   const form = formHook.useAppForm({
     defaultValues: {
       email: '',
     },
-    onSubmit: (v) => {
-      console.log({ v })
+    validators: {
+      onChange: formSchema,
     },
+    onSubmit: async (v) => {
+      const { value } = v
+      mutate({
+        email: value.email,
+      })
+    },
+  })
+
+  const onSuccess = useCallback(() => {
+    form.reset()
+    toast.success('Solicitação de recuperação enviada! Verifique seu e-mail.')
+    navigate({ to: '/sign-in' })
+  }, [form])
+
+  const onError = useCallback((error: any) => {
+    toast.error(
+      `Erro ao solicitar alteração de senha: ${error.message || 'Tente novamente mais tarde.'}`,
+    )
+  }, [])
+
+  const { mutate } = useMutation({
+    mutationFn: serviceApp.auth.passwordRecovery,
+    onSuccess: onSuccess,
+    onError: onError,
   })
 
   return (
