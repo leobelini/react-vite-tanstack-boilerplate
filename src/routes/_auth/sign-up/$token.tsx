@@ -1,16 +1,25 @@
+import { Link, createFileRoute, redirect } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { serviceApp } from '@/services'
 
 export const Route = createFileRoute('/_auth/sign-up/$token')({
   component: RouteComponent,
   head: () => ({
     meta: [{ title: 'Cashly | Sign Up Confirm' }],
   }),
+  beforeLoad: async ({ params }) => {
+    const { token } = params
+    if (!token) throw redirect({ to: '/sign-in' })
+
+    try {
+      await serviceApp.auth.signUpConfirm(token) // faz a verificação no servidor
+    } catch (err) {
+      throw redirect({ to: '/sign-in' })
+    }
+  },
 })
 
 function RouteComponent() {
-
-
   return (
     <div>
       <div className="text-center">
@@ -26,12 +35,9 @@ function RouteComponent() {
           Clique no bot&atilde;o abaixo para entrar
         </p>
         <Button asChild size="lg">
-          <Link to="/sign-in" >
-            Entrar
-          </Link>
+          <Link to="/sign-in">Entrar</Link>
         </Button>
       </div>
-
     </div>
   )
 }
