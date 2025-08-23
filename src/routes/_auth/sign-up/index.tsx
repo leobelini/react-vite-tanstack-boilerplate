@@ -124,7 +124,7 @@ function RouteComponent() {
           />
           <p className="text-sm text-muted-foreground text-right">
             Já tem cadastro?{' '}
-            <Link to="/sign-up" className="text-teal-500 font-medium">
+            <Link to="/sign-in" className="text-teal-500 font-medium">
               Clique aqui
             </Link>{' '}
             para entrar.
