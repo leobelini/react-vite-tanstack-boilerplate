@@ -1,7 +1,7 @@
 import { formHook } from '@/components/forms/formHook'
 import { createFileRoute, Link } from '@tanstack/react-router'
 
-export const Route = createFileRoute('/_auth/password-recovery')({
+export const Route = createFileRoute('/_auth/password-recovery/')({
   component: RouteComponent,
   head: () => ({
     meta: [{ title: 'Cashly | Password recovery' }],
