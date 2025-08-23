@@ -1,5 +1,20 @@
 import { formHook } from '@/components/forms/formHook'
+import { serviceApp } from '@/services'
+import type { ResetPasswordType } from '@/services/app/auth/reset-password'
+import { useMutation } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
+import { useCallback } from 'react'
+import { toast } from 'sonner'
+import z from 'zod'
+
+const formSchema = z
+  .object({
+    password: z.string().min(6, 'Senha deve ter pelo menos 6 caracteres'),
+    passwordConfirm: z.string().min(6, 'Confirmação de senha é obrigatória'),
+  })
+  .refine((data) => data.password === data.passwordConfirm, {
+    message: 'As senhas não conferem',
+  })
 
 export const Route = createFileRoute('/_auth/password-recovery/$token')({
   component: RouteComponent,
@@ -9,14 +24,42 @@ export const Route = createFileRoute('/_auth/password-recovery/$token')({
 })
 
 function RouteComponent() {
+  const { token } = Route.useParams()
+  const navigate = Route.useNavigate()
+
   const form = formHook.useAppForm({
     defaultValues: {
       password: '',
       passwordConfirm: '',
     },
-    onSubmit: (v) => {
-      console.log({ v })
+    validators: {
+      onChange: formSchema,
     },
+    onSubmit: (v) => {
+      const { value } = v
+      mutate({
+        password: value.password,
+      })
+    },
+  })
+
+  const onSuccess = useCallback(() => {
+    form.reset()
+    toast.success('Alteração de senha realizada com sucesso!')
+    navigate({ to: '/sign-in' })
+  }, [form])
+
+  const onError = useCallback((error: any) => {
+    toast.error(
+      `Erro ao alterar a senha: ${error.message || 'Tente novamente mais tarde.'}`,
+    )
+  }, [])
+
+  const { mutate } = useMutation({
+    mutationFn: (body: ResetPasswordType) =>
+      serviceApp.auth.resetPassword(token, body),
+    onSuccess: onSuccess,
+    onError: onError,
   })
 
   return (
@@ -56,8 +99,6 @@ function RouteComponent() {
               />
             )}
           />
-
-          
 
           <div className="flex items-center flex-col space-y-6">
             <form.Button className="w-min px-10" type="submit">
