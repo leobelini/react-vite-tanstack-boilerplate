@@ -1,5 +1,21 @@
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { formHook } from '@/components/forms/formHook'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import z from 'zod'
+import { serviceApp } from '@/services'
+import { useMutation } from '@tanstack/react-query'
+import { useCallback } from 'react'
+import { toast } from 'sonner'
+
+const formSchema = z
+  .object({
+    name: z.string().min(1, 'Nome é obrigatório'),
+    email: z.string().email('E-mail inválido').min(1, 'E-mail é obrigatório'),
+    password: z.string().min(6, 'Senha deve ter pelo menos 6 caracteres'),
+    passwordConfirm: z.string().min(6, 'Confirmação de senha é obrigatória'),
+  })
+  .refine((data) => data.password === data.passwordConfirm, {
+    message: 'As senhas não conferem',
+  })
 
 export const Route = createFileRoute('/_auth/sign-up/')({
   component: RouteComponent,
@@ -9,6 +25,8 @@ export const Route = createFileRoute('/_auth/sign-up/')({
 })
 
 function RouteComponent() {
+  const navigate = useNavigate()
+
   const form = formHook.useAppForm({
     defaultValues: {
       name: '',
@@ -16,9 +34,37 @@ function RouteComponent() {
       password: '',
       passwordConfirm: '',
     },
-    onSubmit: (v) => {
-      console.log({ v })
+    validators: {
+      onChange: formSchema,
     },
+    onSubmit: async (v) => {
+      const { value } = v
+      mutate({
+        email: value.email,
+        name: value.name,
+        password: value.password,
+      })
+    },
+  })
+
+  const onSuccessCreateUser = useCallback(() => {
+    form.reset()
+    toast.success(
+      'Cadastro realizado com sucesso! Verifique seu e-mail para confirmar.',
+    )
+    navigate({ to: '/sign-in' })
+  }, [form])
+
+  const onErrorCreateUser = useCallback((error: any) => {
+    toast.error(
+      `Erro ao criar usuário: ${error.message || 'Tente novamente mais tarde.'}`,
+    )
+  }, [])
+
+  const { mutate } = useMutation({
+    mutationFn: serviceApp.user.createUser,
+    onSuccess: onSuccessCreateUser,
+    onError: onErrorCreateUser,
   })
 
   return (
