@@ -4,7 +4,9 @@ import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/app')({
   component: RouteComponent,
-
+head: () => ({
+    meta: [{ title: 'Cashly | APP' }],
+  }),
   beforeLoad: async () => {
     const token = authStorage.getToken()
 
