@@ -20,4 +20,17 @@ const appClient = ky.create({
   },
 })
 
-export { appClient }
+const appAuthClient = appClient.extend({
+  hooks: {
+    beforeRequest: [
+      async (request) => {
+        const token = localStorage.getItem('app-token')
+        if (token) {
+          request.headers.set('Authorization', `Bearer ${token}`)
+        }
+      },
+    ],
+  },
+})
+
+export { appClient, appAuthClient }
