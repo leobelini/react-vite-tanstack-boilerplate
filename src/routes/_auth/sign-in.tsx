@@ -1,5 +1,17 @@
 import { formHook } from '@/components/forms/formHook'
+import { authStorage } from '@/lib/auth'
+import { serviceApp } from '@/services'
+import type { SignInResponse } from '@/services/app/auth/sign_in'
+import { useMutation } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { useCallback } from 'react'
+import { toast } from 'sonner'
+import z from 'zod'
+
+const formSchema = z.object({
+  email: z.string().email('E-mail inválido').min(1, 'E-mail é obrigatório'),
+  password: z.string().min(1, 'Senha é obrigatória'),
+})
 
 export const Route = createFileRoute('/_auth/sign-in')({
   component: RouteComponent,
@@ -9,14 +21,44 @@ export const Route = createFileRoute('/_auth/sign-in')({
 })
 
 function RouteComponent() {
+  const navigate = Route.useNavigate()
   const form = formHook.useAppForm({
     defaultValues: {
       email: '',
       password: '',
     },
-    onSubmit: (v) => {
-      console.log({ v })
+    validators: {
+      onChange: formSchema,
     },
+    onSubmit: (v) => {
+      const { value } = v
+      mutate({
+        email: value.email,
+        password: value.password,
+      })
+    },
+  })
+
+  const onSuccess = useCallback(
+    (data: SignInResponse) => {
+      authStorage.setToken(data.token)
+      navigate({ to: '/app' })
+    },
+    [form],
+  )
+
+  const onError = useCallback((error: any) => {
+    console.log({ error })
+    toast.error(
+      error?.response?.data?.message ||
+        'Erro ao entrar. Verifique suas credenciais.',
+    )
+  }, [])
+
+  const { mutate } = useMutation({
+    mutationFn: serviceApp.auth.signIn,
+    onSuccess: onSuccess,
+    onError: onError,
   })
 
   return (

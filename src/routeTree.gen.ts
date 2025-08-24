@@ -9,14 +9,21 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AppLayoutRouteImport } from './routes/app/layout'
 import { Route as AuthLayoutRouteImport } from './routes/_auth/layout'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as AuthSignUpIndexRouteImport } from './routes/_auth/sign-up/index'
 import { Route as AuthPasswordRecoveryIndexRouteImport } from './routes/_auth/password-recovery/index'
 import { Route as AuthSignUpTokenRouteImport } from './routes/_auth/sign-up/$token'
 import { Route as AuthPasswordRecoveryTokenRouteImport } from './routes/_auth/password-recovery/$token'
 
+const AppLayoutRoute = AppLayoutRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthLayoutRoute = AuthLayoutRouteImport.update({
   id: '/_auth',
   getParentRoute: () => rootRouteImport,
@@ -25,6 +32,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppLayoutRoute,
 } as any)
 const AuthSignInRoute = AuthSignInRouteImport.update({
   id: '/sign-in',
@@ -56,7 +68,9 @@ const AuthPasswordRecoveryTokenRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/app': typeof AppLayoutRouteWithChildren
   '/sign-in': typeof AuthSignInRoute
+  '/app/': typeof AppIndexRoute
   '/password-recovery/$token': typeof AuthPasswordRecoveryTokenRoute
   '/sign-up/$token': typeof AuthSignUpTokenRoute
   '/password-recovery': typeof AuthPasswordRecoveryIndexRoute
@@ -65,6 +79,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/sign-in': typeof AuthSignInRoute
+  '/app': typeof AppIndexRoute
   '/password-recovery/$token': typeof AuthPasswordRecoveryTokenRoute
   '/sign-up/$token': typeof AuthSignUpTokenRoute
   '/password-recovery': typeof AuthPasswordRecoveryIndexRoute
@@ -74,7 +89,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_auth': typeof AuthLayoutRouteWithChildren
+  '/app': typeof AppLayoutRouteWithChildren
   '/_auth/sign-in': typeof AuthSignInRoute
+  '/app/': typeof AppIndexRoute
   '/_auth/password-recovery/$token': typeof AuthPasswordRecoveryTokenRoute
   '/_auth/sign-up/$token': typeof AuthSignUpTokenRoute
   '/_auth/password-recovery/': typeof AuthPasswordRecoveryIndexRoute
@@ -84,7 +101,9 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/app'
     | '/sign-in'
+    | '/app/'
     | '/password-recovery/$token'
     | '/sign-up/$token'
     | '/password-recovery'
@@ -93,6 +112,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/sign-in'
+    | '/app'
     | '/password-recovery/$token'
     | '/sign-up/$token'
     | '/password-recovery'
@@ -101,7 +121,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_auth'
+    | '/app'
     | '/_auth/sign-in'
+    | '/app/'
     | '/_auth/password-recovery/$token'
     | '/_auth/sign-up/$token'
     | '/_auth/password-recovery/'
@@ -111,10 +133,18 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthLayoutRoute: typeof AuthLayoutRouteWithChildren
+  AppLayoutRoute: typeof AppLayoutRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppLayoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_auth': {
       id: '/_auth'
       path: ''
@@ -128,6 +158,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/app/': {
+      id: '/app/'
+      path: '/'
+      fullPath: '/app/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppLayoutRoute
     }
     '/_auth/sign-in': {
       id: '/_auth/sign-in'
@@ -187,9 +224,22 @@ const AuthLayoutRouteWithChildren = AuthLayoutRoute._addFileChildren(
   AuthLayoutRouteChildren,
 )
 
+interface AppLayoutRouteChildren {
+  AppIndexRoute: typeof AppIndexRoute
+}
+
+const AppLayoutRouteChildren: AppLayoutRouteChildren = {
+  AppIndexRoute: AppIndexRoute,
+}
+
+const AppLayoutRouteWithChildren = AppLayoutRoute._addFileChildren(
+  AppLayoutRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthLayoutRoute: AuthLayoutRouteWithChildren,
+  AppLayoutRoute: AppLayoutRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
