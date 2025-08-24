@@ -1,5 +1,6 @@
 import { me } from './me'
 import { passwordRecovery } from './password-recovery'
+import { refresh } from './refresh'
 import { resetPassword } from './reset-password'
 import { signUpConfirm } from './sign-up-confirm'
 import { signIn } from './sign_in'
@@ -10,6 +11,7 @@ const auth = {
   signIn,
   signUpConfirm,
   me,
+  refresh
 }
 
 export { auth }

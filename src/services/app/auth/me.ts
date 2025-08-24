@@ -1,7 +1,9 @@
 import { appAuthClient } from '../instance'
 
 export type MeResponse = {
-  user_id: string
+  id: string
+  name: string
+  email: string
 }
 
 function me() {
