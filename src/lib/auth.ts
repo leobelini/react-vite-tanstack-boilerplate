@@ -1,3 +1,4 @@
+import { serviceApp } from '@/services'
 import type { MeResponse } from '@/services/app/auth/me'
 
 const setToken = (token: string) => {
@@ -13,9 +14,13 @@ const login = (user: any) => {
   localStorage.setItem('app-user', userJson)
 }
 
-const logout = () => {
-  localStorage.removeItem('app-token')
-  localStorage.removeItem('app-user')
+const logout = async () => {
+  try {
+    return await serviceApp.auth.logout()
+  } finally {
+    localStorage.removeItem('app-token')
+    localStorage.removeItem('app-user')
+  }
 }
 
 const getUser = (): MeResponse | null => {
