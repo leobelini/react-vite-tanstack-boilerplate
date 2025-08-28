@@ -1,3 +1,4 @@
+import { logout } from './logout'
 import { me } from './me'
 import { passwordRecovery } from './password-recovery'
 import { refresh } from './refresh'
@@ -11,7 +12,8 @@ const auth = {
   signIn,
   signUpConfirm,
   me,
-  refresh
+  refresh,
+  logout,
 }
 
 export { auth }
